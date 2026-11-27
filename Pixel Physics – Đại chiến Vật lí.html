@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Physics – Đại chiến Vật lí</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:#12122a;color:#fff;font-family:"Courier New",monospace;font-weight:700}
+#app{max-width:520px;margin:auto;padding:12px}
+h1{text-align:center;font-size:24px;color:#ffd84a;text-shadow:3px 3px 0 #000;margin:8px 0}
+.b{display:block;width:100%;background:#2a2a5a;color:#fff;border:4px solid #fff;box-shadow:4px 4px 0 #000;padding:10px;margin:8px 0;font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.b:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.ok{background:#1f7a3a!important}.no{background:#9a2a2a!important}
+.bar{display:flex;justify-content:space-between;font-size:15px}
+canvas{width:100%;image-rendering:pixelated;border:4px solid #fff;background:#1c1c40;display:block}
+.hp{height:12px;background:#400;border:3px solid #fff;margin:6px 0}.hp i{display:block;height:100%;background:#4f4;transition:width .3s}
+.q{background:#0b0b1e;border:4px solid #fff;padding:10px;margin:8px 0;font-size:16px;line-height:1.4}
+.t{font-size:13px;color:#ffd84a}.ex{background:#222;border-left:6px solid #ffd84a;padding:8px;margin:8px 0;font-size:14px}
+.sh{animation:s .3s}@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style></head><body><div id="app"></div>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)];
+const sh=a=>{for(let i=a.length-1;i>0;i--){let j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const f=x=>String(+x.toPrecision(3)).replace('.',',');
+const G=[
+[()=>{let a=R(2,10),b=R(1,5),t=R(2,8);return[`Vật có vận tốc đầu ${a} m/s, gia tốc ${b} m/s². Sau ${t} s vận tốc là?`,a+b*t,[b*t,a+b*t*t,a*t+b*t*t/2],'v = v₀ + at',' m/s']},
+()=>{let m=R(2,10),a=R(2,6);return[`Lực gây gia tốc ${a} m/s² cho vật khối lượng ${m} kg là?`,m*a,[m/a,m+a,m*a*a],'F = ma',' N']},
+()=>{let h=P([5,20,45,80]),v=R(2,10),t=Math.sqrt(h/5);return[`Ném ngang từ độ cao ${h} m với v₀ = ${v} m/s (g = 10 m/s²). Tầm xa là?`,v*t,[v*t*2,v*h/10,v*h/5],'t = √(2h/g), L = v₀t',' m']},
+()=>{let v=R(1,5)*100,u=v*.02;return[`Đạn 20 g bay ${v} m/s cắm vào bao cát 980 g treo bằng dây (g = 10). Bao cát lên cao tối đa?`,u*u/20*100,[u*u/10*100,u*u/20,v*v/20],`v′ = mv/(M+m) = ${u} m/s; h = v′²/2g`,' cm']},
+()=>{let n=P([4,9,16,25]),r=Math.sqrt(n);return[`Vệ tinh bay sát Trái Đất có v = 7,9 km/s. Ở bán kính quỹ đạo ${n}R tốc độ là?`,7.9/r,[7.9/n,7.9*r,7.9*n],'v ∝ 1/√r',' km/s']}],
+[()=>{let w=R(2,10);return[`Vật dao động x = A cos(${w}πt), t tính bằng s. Chu kì là?`,2/w,[w,1/w,2*w],'T = 2π/ω',' s']},
+()=>{let k=R(1,5);return[`Con lắc đơn dài ${k*k} m tại nơi g = π² m/s². Chu kì?`,2*k,[k,4*k,k/2],'T = 2π√(l/g) = 2√l',' s']},
+()=>{let s=R(1,3),w=R(2,6);return[`Dao động điều hòa A = ${5*s} cm, ω = ${w} rad/s. Tốc độ tại x = ${3*s} cm?`,4*s*w,[3*s*w,5*s*w,7*s*w],'v = ω√(A²−x²)',' cm/s']},
+()=>{let k=R(1,3);return[`Chu kì ${6*k} s. Thời gian ngắn nhất từ x = 0 đến x = A√3/2?`,k,[k/2,1.5*k,.75*k],'φ = 60° ⇒ t = T/6',' s']},
+()=>{let A=R(2,10);return[`Biên độ ${A} cm. Quãng đường lớn nhất vật đi được trong T/3?`,A*Math.sqrt(3),[2*A,A,A*Math.SQRT2],'Δφ = 120° ⇒ S = 2A·sin60° = A√3',' cm']}],
+[()=>{let l=R(2,8)/10,f=R(10,50);return[`Sóng có λ = ${l} m, tần số ${f} Hz. Tốc độ truyền sóng?`,l*f,[f/l,l+f,l/f],'v = λf',' m/s']},
+()=>{let v=R(2,10)*10,T=R(1,5)/10;return[`Sóng truyền với v = ${v} m/s, chu kì ${T} s. Bước sóng?`,v*T,[v/T,v*T*2,v/2],'λ = vT',' m']},
+()=>{let L=R(1,3),n=R(2,6);return[`Dây dài ${L} m hai đầu cố định, sóng dừng có ${n} bụng. Bước sóng?`,2*L/n,[L/n,2*L*n,L*n/2],'L = nλ/2 ⇒ λ = 2L/n',' m']},
+()=>{let d=R(8,20)+.5,l=R(2,4),c=2*Math.floor(d/l)+1;return[`Hai nguồn cùng pha cách nhau ${f(d)} cm, λ = ${l} cm. Số cực đại trên đoạn nối hai nguồn?`,c,[c-1,c+1,c+2],'N = 2⌊d/λ⌋ + 1','']},
+()=>{let L=R(90,110),k=R(1,3);return[`Mức cường độ âm tại một điểm là ${L} dB. Tại điểm xa nguồn gấp ${10**k} lần, mức cường độ âm là?`,L-20*k,[L-10*k,L+20*k,L-20*k-10],`ΔL = 20·lg(r₂/r₁) = −${20*k} dB`,' dB']}],
+[()=>{let U=P([110,220,380]);return[`Điện áp hiệu dụng ${U} V. Điện áp cực đại?`,U*Math.SQRT2,[U/Math.SQRT2,U,2*U],'U₀ = U√2',' V']},
+()=>{let k=P([.5,1,1.5,2]);return[`Cuộn cảm thuần L = ${f(k)}/π H, f = 50 Hz. Cảm kháng?`,100*k,[k,50*k,200*k],'Z_L = ωL = 100π·L',' Ω']},
+()=>{let s=R(1,4);return[`RLC nối tiếp: R = ${30*s} Ω, Z_L = ${80*s} Ω, Z_C = ${40*s} Ω. Tổng trở?`,50*s,[70*s,Math.hypot(30,120)*s,40*s],'Z = √(R² + (Z_L−Z_C)²)',' Ω']},
+()=>{let[a,b,n]=P([[.2,.05,2],[.36,.04,3],[.64,.04,4]]);return[`Truyền tải điện, công suất nơi phát không đổi, hao phí ban đầu ${a*100}%. Để hao phí còn ${b*100}% cần tăng điện áp truyền đi bao nhiêu lần?`,n,[n*n,n/2,n+2],'ΔP ∝ 1/U² ⇒ U′/U = √(ΔP/ΔP′)',' lần']},
+()=>{let x=R(25,50);return[`Đặt U = 100 V vào RLC nối tiếp có R thay đổi, |Z_L−Z_C| = ${x} Ω. Công suất cực đại?`,5000/x,[10000/x,2500/x,100/x],'R = |Z_L−Z_C| ⇒ P_max = U²/(2|Z_L−Z_C|)',' W']}],
+[()=>{let q=R(1,4),r=R(10,30);return[`Hai điện tích cùng ${q} μC cách nhau ${r} cm trong chân không. Lực tương tác?`,90*q*q/r/r,[9*q*q/r/r,900*q*q/r/r,90*q*q/r],'F = kq₁q₂/r²',' N']},
+()=>{let E=R(6,12),r=R(1,3),Q=R(2,6);return[`Nguồn E = ${E} V, r = ${r} Ω nối với R = ${Q} Ω. Cường độ dòng điện?`,E/(Q+r),[E/Q,E/r,E*(Q+r)],'I = E/(R + r)',' A']},
+()=>{let k=R(1,5),j=R(1,5),x=5.69*k/j;return[`Electron v = ${k}·10⁶ m/s bay vuông góc vào từ trường B = ${j}·10⁻³ T. Bán kính quỹ đạo?`,x,[x*2,x/2,x*10],'R = mv/(eB)',' mm']},
+()=>{let N=R(50,200),S=R(10,50),b=R(1,5)/10,t=R(1,5)/10;return[`Khung ${N} vòng, diện tích ${S} cm², B vuông góc khung tăng đều ${b} T trong ${t} s. Suất điện động cảm ứng?`,N*S*1e-4*b/t,[N*S*b/t,N*S*1e-4*b*t,N*S*1e-4*b/t/2],'e = N·S·ΔB/Δt',' V']},
+()=>{let v=R(2,10),Q=R(1,5),F=.04*v/Q;return[`Thanh dài 0,5 m chuyển động đều v = ${v} m/s vuông góc B = 0,4 T trong mạch kín điện trở ${Q} Ω. Lực kéo giữ v không đổi?`,F,[.2*v/Q,F*2,F/2],'F = B²l²v/R',' N']}],
+[()=>{let n=P([1.25,1.5,1.6,2]);return[`Chiết suất môi trường là ${n}. Tốc độ ánh sáng trong đó (c = 3·10⁸ m/s)?`,3/n,[3*n,3-n,n/3],'v = c/n',' ·10⁸ m/s']},
+()=>{let F=R(10,20),d=R(25,60);return[`Thấu kính hội tụ f = ${F} cm, vật cách ${d} cm. Ảnh cách thấu kính?`,d*F/(d-F),[d+F,d-F,d*F/(d+F)],'1/f = 1/d + 1/d′',' cm']},
+()=>{let l=R(4,7)/10,D=R(1,3),a=R(5,20)/10;return[`Young: λ = ${l} μm, D = ${D} m, a = ${a} mm. Khoảng vân?`,l*D/a,[l*D*a,a*D/l,l/(a*D)],'i = λD/a',' mm']},
+()=>{let k=R(1,3)*2;return[`Tại M là vân sáng bậc ${k} của λ = 0,6 μm. Đổi sang λ′ = 0,4 μm thì M là vân sáng bậc mấy?`,1.5*k,[k,2*k,1.5*k+1],'kλ = k′λ′ ⇒ k′ = 1,5k','']},
+()=>{let d=R(15,60),F=-R(10,30);return[`Thấu kính phân kì f = ${F} cm, vật cách ${d} cm. Độ phóng đại ảnh?`,F/(F-d),[-F/(F-d),(F-d)/F,d/(d-F)],'k = −d′/d = f/(f−d)','']}],
+[()=>{let l=R(2,8)*100;return[`Photon có bước sóng ${l} nm. Năng lượng (hc = 1242 eV·nm)?`,1242/l,[l/1242,2484/l,621/l],'ε = hc/λ',' eV']},
+()=>{let t=R(2,5);return[`Sau ${t} chu kì bán rã, phần trăm hạt nhân phóng xạ còn lại?`,100/2**t,[100/t,100/(2*t),100*(1-1/2**t)],'N = N₀/2ⁿ',' %']},
+()=>{let[n,m]=P([[2,1],[3,1],[3,2],[4,2]]);return[`Nguyên tử hiđrô chuyển từ n = ${n} về n = ${m}. Năng lượng photon phát ra (E_n = −13,6/n²)?`,13.6*(1/m/m-1/n/n),[13.6*(1/m-1/n),13.6*(1/m/m+1/n/n),13.6/(n-m)],'ε = E_n − E_m',' eV']},
+()=>{let A=P([2,2.5,3]),l=R(2,3)*100,E=1242/l;return[`Công thoát ${A} eV, chiếu bức xạ λ = ${l} nm. Động năng ban đầu cực đại của electron?`,E-A,[E+A,E/A,A-E],'W = hc/λ − A',' eV']},
+()=>{let k=P([3,7,15,31]);return[`Tại thời điểm t, tỉ số số hạt nhân con và hạt nhân mẹ là ${k}. t bằng bao nhiêu chu kì bán rã?`,Math.log2(k+1),[Math.log2(k),k/2,(k+1)/2],'N_con/N_mẹ = 2ⁿ − 1',' T']}],
+[()=>{let m=R(1,5),t=R(10,50);return[`Nhiệt lượng làm ${m} kg nước (c = 4200 J/kg·K) tăng ${t} °C?`,m*4.2*t,[m*4200*t,m*t,m*4.2/t],'Q = mcΔt',' kJ']},
+()=>{let p=R(1,4),T=300,T2=P([400,450,600,750,900]);return[`Khí lí tưởng trong bình kín: p = ${p} atm ở 300 K. Áp suất ở ${T2} K?`,p*T2/T,[p*T/T2,p*(T2-T),p*T2/(T+273)],'Đẳng tích: p/T = const',' atm']},
+()=>{let n=R(1,4),T=R(300,400),V=R(10,50);return[`${n} mol khí lí tưởng, T = ${T} K, V = ${V} lít. Áp suất (R = 8,31)?`,n*8.31*T/V,[n*8.31*V/T,n*8.31*T/V/10,n*T/V],'pV = nRT (V lít ⇒ p kPa)',' kPa']},
+()=>{let T=R(500,800);return[`Động cơ nhiệt lí tưởng làm việc giữa nguồn nóng ${T} K và nguồn lạnh 300 K. Hiệu suất cực đại?`,(1-300/T)*100,[300/T*100,(T-300)/300*100,(T-300)/T*50],'η = 1 − T₂/T₁',' %']},
+()=>{let t=R(80,150),m=R(5,20)/10,r=(.5*380*t+m*4200*20)/(.5*380+m*4200);return[`Thả miếng đồng 0,5 kg (c = 380) ở ${t} °C vào ${m} kg nước (c = 4200) ở 20 °C. Nhiệt độ cân bằng?`,r,[(t+20)/2,r+10,(.5*t+m*20)/(.5+m)],'Q toả = Q thu',' °C']}]];
+const H=[
+[()=>{let h=R(2,10),m=P([.1,.2,.25,.5]),a=P([20,30,45,60]);return[`Vật trượt từ đỉnh dốc cao ${h} m, góc nghiêng ${a}°. Hệ số ma sát μ = ${m} cả trên dốc lẫn mặt ngang. Vật dừng lại cách đường thẳng đứng qua đỉnh dốc bao nhiêu theo phương ngang?`,h/m,[h*m,h/(2*m),h/(m*Math.tan(a*Math.PI/180))],'Công trọng lực = công ma sát: mgh = μmg·s ⇒ s = h/μ, không phụ thuộc góc dốc!',' m']},
+()=>{let a=R(1,3),b=a+R(1,3),T=2*a*b*10/(a+b);return[`Hai vật ${a} kg và ${b} kg nối qua ròng rọc nhẹ, thả không vận tốc đầu (g = 10). Lực căng dây?`,T,[(a+b)*5,b*10,a*10],'a = g(m₂−m₁)/(m₁+m₂); T = 2m₁m₂g/(m₁+m₂)',' N']}],
+[()=>{let k=P([50,100,200]),A=P([.05,.08,.1]),S=k*A*A/.2;return[`Con lắc lò xo nằm ngang k = ${k} N/m, m = 100 g, μ = 0,1 (g = 10). Kéo vật ra ${A*100} cm rồi thả. Tổng quãng đường vật đi được đến khi dừng hẳn?`,S,[S*2,S/2,k*A/.1],'Công lực ma sát = cơ năng ban đầu: μmg·S = ½kA²',' m']},
+()=>{let[t,r]=P([['√2/2',3],['1/2',2],['√3/2',5]]);return[`Con lắc lò xo treo thẳng đứng dao động điều hòa, độ giãn tại VTCB bằng ${t}·A. Tỉ số thời gian lò xo giãn và nén trong một chu kì?`,r,[r-1,r+1,r*2],'Nén khi vật cách VTCB hơn Δl về phía trên: dùng đường tròn lượng giác','']}],
+[()=>{let b=R(2,5)*2,[d,s]=P([['λ/12',.5],['λ/8',Math.SQRT1_2],['λ/6',Math.sqrt(3)/2]]);return[`Sóng dừng trên dây, biên độ bụng ${b} cm. Điểm cách nút gần nhất ${d} có biên độ?`,b*s,[b*(1-s),b/2,b],'A = A_bụng·|sin(2πd/λ)|',' cm']},
+()=>{let d=R(9,19)+.5,l=R(2,4),c=2*(2*Math.floor(d/l)+1);return[`Hai nguồn cùng pha A, B cách ${f(d)} cm, λ = ${l} cm. Số cực đại giao thoa trên đường tròn đường kính AB?`,c,[c/2,c+2,c-2],'Mỗi cực đại trên AB cắt đường tròn tại 2 điểm: N = 2(2⌊d/λ⌋ + 1)','']}],
+[()=>{let a=R(40,80),b=R(120,200);return[`Mạch RLC nối tiếp có L thay đổi. Khi Z_L = ${a} Ω và Z_L = ${b} Ω thì dòng điện hiệu dụng như nhau. Dung kháng Z_C?`,(a+b)/2,[Math.sqrt(a*b),a+b,b-a],'Cùng I ⇒ (Z_L1−Z_C)² = (Z_L2−Z_C)² ⇒ Z_C = (Z_L1+Z_L2)/2',' Ω']},
+()=>{let[a,b,c]=P([[40,90,60],[25,100,50],[50,200,100],[45,80,60]]);return[`Mạch RLC nối tiếp có f thay đổi. Khi f = ${a} Hz và f = ${b} Hz thì I như nhau. Tần số để I cực đại?`,c,[(a+b)/2,b-a,a*b/(a+b)],'ω₁ω₂ = 1/(LC) = ω₀² ⇒ f₀ = √(f₁f₂)',' Hz']}],
+[()=>{let E=R(6,12),F=E-R(1,3)*2,r1=P([1,2]),r2=P([2,3]),Q=R(2,5),Eb=(E*r2+F*r1)/(r1+r2),rb=r1*r2/(r1+r2),I=Eb/(Q+rb);return[`Hai nguồn (E = ${E} V, r = ${r1} Ω) và (E = ${F} V, r = ${r2} Ω) mắc song song, nối với R = ${Q} Ω. Cường độ dòng qua R?`,I,[(E+F)/2/(Q+rb),E/(Q+r1),(E+F)/(Q+r1+r2)],'E_b = (E₁r₂+E₂r₁)/(r₁+r₂); r_b = r₁r₂/(r₁+r₂)',' A']},
+()=>{let U=P([100,400,900]),j=R(1,5),x=3.373*Math.sqrt(U)/j;return[`Electron tăng tốc từ nghỉ qua hiệu điện thế ${U} V rồi bay vuông góc vào từ trường B = ${j} mT. Bán kính quỹ đạo?`,x,[3.373*U/j,x*Math.SQRT2,x/2],'eU = ½mv² ⇒ v; R = mv/(eB) = √(2mU/e)/B',' mm']}],
+[()=>{let d=R(20,60),H=3*R(10,30);return[`Con cá ở dưới mặt nước ${d} cm, mắt người ở trên mặt nước ${H} cm (nước n = 4/3, nhìn gần vuông góc). Cá nhìn thấy mắt người cách nó?`,d+4*H/3,[d+H,d+3*H/4,H+d*3/4],'Từ dưới nhìn lên, khoảng cách trong không khí bị nhân n: d + nH',' cm']},
+()=>{let L=R(90,120),l=R(20,60),F=(L*L-l*l)/(4*L);return[`Vật và màn cách nhau ${L} cm. Dịch thấu kính hội tụ giữa chúng thấy 2 vị trí cho ảnh rõ nét cách nhau ${l} cm. Tiêu cự?`,F,[L/4,(L+l)/4,(L*L+l*l)/(4*L)],'Phương pháp Bessel: f = (L² − l²)/(4L)',' cm']}],
+[()=>{let k=P([5,10,17]);return[`Chiếu hai bức xạ có năng lượng photon bằng 2 lần và ${k} lần công thoát vào cùng một kim loại. Tỉ số tốc độ cực đại của electron quang điện v₂/v₁?`,Math.sqrt(k-1),[k/2,Math.sqrt(k),k-1],'W₁ = 2A − A = A; W₂ = kA − A ⇒ v₂/v₁ = √(k−1)','']},
+()=>{let P0=R(5,10)*100,m=P0*4.32e11/(200*1.602e-13*1000*6.022e23/235);return[`Nhà máy điện hạt nhân ${P0} MW, hiệu suất 20%, mỗi phân hạch U-235 toả 200 MeV. Khối lượng U-235 tiêu thụ trong 1 ngày?`,m,[m*5,m/5,m*.8],'Q = P·t/H; N = Q/(200 MeV); m = N·235/N_A',' kg']}],
+[()=>{let h=R(1,4)*10;return[`Bọt khí nổi từ đáy hồ sâu ${h} m lên mặt nước, nhiệt độ không đổi (p₀ = 1 atm, cột nước 10 m ≈ 1 atm). Thể tích bọt tăng bao nhiêu lần?`,1+h/10,[h/10,1+h/20,1+h],'p₁V₁ = p₂V₂ với p₁ = p₀ + ρgh',' lần']},
+()=>{let p=R(1,3)*100,dp=R(1,4)*100,V=R(1,3),dV=R(1,4),A=dp*dV;return[`Khí lí tưởng biến đổi theo chu trình hình chữ nhật trên giản đồ p–V: áp suất ${p}→${p+dp} kPa, thể tích ${V}→${V+dV} lít. Trong một chu trình khí nhận nhiệt lượng tổng cộng?`,A,[p*V,(p+dp)*(V+dV),(p+dp)*(V+dV)-p*V],'Chu trình: ΔU = 0 ⇒ Q = A = Δp·ΔV (kPa·lít = J)',' J']}]];
+const C=[["Thung lũng Newton","#e8a33d"],["Hang Con Lắc","#4cc3a0"],["Đại dương Sóng","#3d8fe8"],["Thành phố Xoay Chiều","#e8d93d"],["Rừng Điện Từ","#a45ce8"],["Lâu đài Ánh Sáng","#f07fb0"],["Vũ trụ Hạt","#e85d5d"],["Núi lửa Nhiệt","#ff7a2e"],["Thử thách tổng hợp","#ffffff"]];
+const LV=["Cơ bản","Cơ bản","Thông hiểu","Vận dụng","Vận dụng cao ☠"];
+const HERO=[".SSSSSS.",".SESSES.","..SSSS..",".BBBBBB.","SBBBBBBS",".BBBBBB.",".LL..LL.",".LL..LL."];
+const MON=["..XXXX..",".XXXXXX.","XXWXXWXX","XXKXXKXX","XXXXXXXX","XKKKKKKX",".XXXXXX.","X.X..X.X"];
+const $=id=>document.getElementById(id),app=$('app');
+let S,best={};try{best=JSON.parse(localStorage.getItem('pp')||'{}')}catch(e){}
+function mk(g){let[q,a,w,ex,u]=g(),A=f(a),s=[A];[...w,a*2,a/2,a*1.5,a*.8,a+1].forEach(x=>{x=f(x);if(s.length<4&&!s.includes(x))s.push(x)});return{q,A,u,ex,o:sh(s)}}
+function menu(){app.innerHTML=`<h1>⚛ PIXEL PHYSICS ⚛</h1><div class="q">Chọn màn chơi. Đánh bại quái vật bằng cách trả lời đúng! Số liệu mỗi lần chơi đều khác nhau.</div>`+C.map((c,i)=>`<button class="b" style="border-color:${c[1]}" onclick="start(${i})">${i<8?'Màn '+(i+1)+': ':'★ '}${c[0]} <span style="float:right">${'★'.repeat(best[i]||0)}${'☆'.repeat(3-(best[i]||0))}</span></button>`).join('')}
+function start(c){let qs=[];if(c==8)for(let i=0;i<10;i++){let c2=R(0,7),t=Math.floor(i/2);qs.push(t<2?G[c2][R(0,1)]:t==2?P(G[c2].slice(2)):H[c2][t-3])}else{let a=R(0,1);qs=[G[c][a],G[c][1-a],P(G[c].slice(2)),H[c][0],H[c][1]]}S={c,qs,i:0,hp:3,mh:qs.length,sc:0};nq()}
+function nq(){if(S.hp<=0||S.i>=S.qs.length)return end();S.q=mk(S.qs[S.i]);S.done=0;view()}
+function view(){let q=S.q,col=C[S.c][1],lv=LV[S.c==8?Math.floor(S.i/2):[0,1,2,3,4][Math.min(S.i,4)]];
+app.innerHTML=`<div class="bar"><span>${C[S.c][0]}</span><span>${'♥'.repeat(S.hp)}${'♡'.repeat(3-S.hp)} ⭐${S.sc}</span></div><canvas id="cv" width="160" height="64"></canvas><div class="hp"><i id="mh" style="width:${(S.mh-S.i)/S.mh*100}%"></i></div><div class="t">Câu ${S.i+1}/${S.mh} · ${lv}</div><div class="q">${q.q}</div>`+q.o.map((o,k)=>`<button class="b" onclick="pick(${k})">${'ABCD'[k]}. ${o}${q.u}</button>`).join('')+'<div id="fb"></div>';draw()}
+function spr(x,m,ox,oy,pal){m.forEach((r,j)=>[...r].forEach((c,i)=>{if(pal[c]){x.fillStyle=pal[c];x.fillRect(ox+i*4,oy+j*4,4,4)}}))}
+function draw(hit){let cv=$('cv');if(!cv)return;let x=cv.getContext('2d');x.clearRect(0,0,160,64);x.fillStyle='#3a2f1f';x.fillRect(0,52,160,12);
+let t=Math.floor(Date.now()/400)%2;spr(x,HERO,24+(hit==1?12:0),20+t,{S:'#fc9',E:'#111',B:'#46f',L:'#864'});
+if(hit!=2)spr(x,MON,110,20-t,{X:C[S.c][1],W:'#fff',K:'#111'})}
+setInterval(()=>{if(S&&!S.done&&$('cv'))draw()},400);
+function pick(k){if(S.done)return;S.done=1;let q=S.q,ok=q.o[k]==q.A,b=document.querySelectorAll('.b');
+b.forEach((e,i)=>{e.disabled=1;if(q.o[i]==q.A)e.classList.add('ok')});
+if(ok){S.sc+=10*(S.c==8?1:1+Math.floor(S.i/2));S.i++;draw(1)}else{b[k].classList.add('no');S.hp--;$('cv').classList.add('sh')}
+$('fb').innerHTML=`<div class="ex">${ok?'✔ Đúng! Quái vật bị đánh!':'✘ Sai rồi! Đáp án: '+q.A+q.u}<br>${q.ex}</div><button class="b" style="text-align:center" onclick="nq()">Tiếp ▶</button>`;
+if(!ok)S.i++}
+function end(){let w=S.hp>0,st=w?S.hp:0;if(w&&st>(best[S.c]||0)){best[S.c]=st;try{localStorage.setItem('pp',JSON.stringify(best))}catch(e){}}
+app.innerHTML=`<h1>${w?'🏆 CHIẾN THẮNG!':'💀 THUA RỒI!'}</h1><div class="q">Điểm: ${S.sc}<br>${w?'Sao nhận được: '+'★'.repeat(st):'Hết máu. Thử lại nhé, số liệu sẽ khác!'}</div><button class="b" onclick="start(${S.c})">Chơi lại màn này</button><button class="b" onclick="menu()">Về menu</button>`}
+menu();
+</script></body></html>
